@@ -1,6 +1,6 @@
-# 🪄 MagicErase: Object Removal Tool
+# 🪄 Object Removal
 
-MagicErase is a deep learning–based **object removal tool** (similar to Magic Eraser).  
+Object-Removal is a deep learning–based **object removal tool**.  
 Upload an image and a mask → The masked object is removed and replaced with a realistic background.  
 
 ---
@@ -17,8 +17,8 @@ Upload an image and a mask → The masked object is removed and replaced with a 
 
 Clone the repository:
 ```bash
-git clone https://github.com/dhrutitagline/MagicErase.git
-cd magicerase
+git clone https://github.com/dhrutitagline/Object-Removal.git
+cd Object-Removal
 ```
 
 ## Create and activate a virtual environment:
@@ -33,12 +33,17 @@ venv\Scripts\activate      # Windows
 pip install -r requirements.txt
 ```
 
-## Usage
-
-### Run the Gradio app:
+## 🖼️ Usage
+### Run on CPU
 ```bash
-python app.py
+python object_removal_cpu.py
 ```
+
+### Run on GPU
+```bash
+python object_removal_gpu.py
+```
+
 Open the link in your browser (default: http://127.0.0.1:7860).
 
 
@@ -52,7 +57,8 @@ Open the link in your browser (default: http://127.0.0.1:7860).
 ├── README.md # Project documentation
 ├── .gitignore # Ignore cache/venv files
 ├── .gitattributes # (optional) Line-ending & file handling rules
-├── app/ # App-related scripts
+├── object_removal_cpu.py #for CPU
+├── object_removal_gpu.py #for GPU
 ├── examples/ # Example input/mask/output images
 ├── tools/ # Extra tools/utilities
 ```

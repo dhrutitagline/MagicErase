@@ -11,30 +11,24 @@ import numpy as np
 import torchvision.transforms.functional as TF
 from scipy.ndimage import convolve, zoom
 from utils import resize_by_short_side
-
 from tools.interact_tools import SamControler
 from tools.misc import get_device
 import json
 
 check_min_version("0.30.2")
 
-# ---------------------- Device Selection ----------------------
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-torch_dtype = torch.float16 if torch.cuda.is_available() else torch.float32
-print(f"🔥 Using device: {device}, dtype: {torch_dtype}")
-# --------------------------------------------------------------
+# ---------------------- Force CPU ----------------------
+device = torch.device("cpu")
+torch_dtype = torch.float32
+print(f"🔥 Running on CPU (dtype={torch_dtype})")
+# ------------------------------------------------------
 
 def parse_augment():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--device', type=str, default=None)
+    parser.add_argument('--device', type=str, default="cpu")
     parser.add_argument('--sam_model_type', type=str, default="vit_h")
-    parser.add_argument('--port', type=int, default=8000, help="only useful when running gradio applications")  
-    args = parser.parse_args()
-    
-    if not args.device:
-        args.device = str(device)  # use auto-selected device
-
-    return args 
+    parser.add_argument('--port', type=int, default=8000)  
+    return parser.parse_args() 
 
 # convert points input to prompt state
 def get_prompt(click_state, click_input):
@@ -149,8 +143,6 @@ def update_image_state_on_upload(image_input):
 
     return image_state, image_info, image_input
         
-
-
 # SAM generator
 class MaskGenerator():
     def __init__(self, sam_checkpoint, args):
@@ -160,7 +152,6 @@ class MaskGenerator():
     def first_frame_click(self, image: np.ndarray, points:np.ndarray, labels: np.ndarray, multimask=True):
         mask, logit, painted_image = self.samcontroler.first_frame_click(image, points, labels, multimask)
         return mask, logit, painted_image
-    
 
 # args
 args = parse_augment()
@@ -172,18 +163,18 @@ sam_checkpoint_url_dict = {
 checkpoint_folder = os.path.join('app/', 'pretrained_models')
 
 sam_checkpoint = load_file_from_url(sam_checkpoint_url_dict[args.sam_model_type], checkpoint_folder)
+
 # initialize sams
 model = MaskGenerator(sam_checkpoint, args)
 
-# Build pipeline
+# Build pipeline (no fp16 for CPU)
 pipe = ObjectClearPipeline.from_pretrained_with_custom_modules(
     "jixin0101/ObjectClear",
     torch_dtype=torch_dtype,
-    variant='fp16' if torch.cuda.is_available() else None,
     apply_attention_guided_fusion=True
 )
 pipe.to(device)
-    
+
 def process(image_state, interactive_state, mask_dropdown, guidance_scale, seed, num_inference_steps):
     generator = torch.Generator(device=device).manual_seed(seed)
     image_np = image_state["origin_image"]
@@ -223,12 +214,6 @@ def process(image_state, interactive_state, mask_dropdown, guidance_scale, seed,
     fused_img_pil = result.images[0]
 
     return fused_img_pil.resize((image_or.size[:2])), (image.resize((image_or.size[:2])), fused_img_pil.resize((image_or.size[:2])))
-
-
-# ------------------- Gradio UI Code (unchanged below this) -------------------
-# (your same UI code here, unchanged)
-# ------------------------------------------------------------------------------
-
 
 with gr.Blocks() as demo:
     with gr.Group(elem_classes="gr-monochrome-group", visible=True):

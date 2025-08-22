@@ -12,12 +12,12 @@ from transformers.models.clip.modeling_clip import (
 class CLIPImageEncoder(CLIPPreTrainedModel):
     @staticmethod
     def from_pretrained(
-        global_model_name_or_path,
-        cache_dir
+        global_model_name_or_path=None,
+        cache_dir=None
     ):
+        # Always use OpenAI's pretrained CLIP
         model = CLIPModel.from_pretrained(
-            global_model_name_or_path,
-            subfolder="image_prompt_encoder", 
+            "openai/clip-vit-large-patch14",
             cache_dir=cache_dir
         )
         vision_model = model.vision_model
@@ -31,6 +31,7 @@ class CLIPImageEncoder(CLIPPreTrainedModel):
             visual_projection,
             vision_processor,
         )
+
 
     def __init__(
         self,
