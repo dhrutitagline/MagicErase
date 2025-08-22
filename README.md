@@ -17,7 +17,7 @@ Upload an image and a mask → The masked object is removed and replaced with a 
 
 Clone the repository:
 ```bash
-git clone https://github.com/your-username/magicerase.git
+git clone https://github.com/dhrutitagline/MagicErase.git
 cd magicerase
 ```
 
